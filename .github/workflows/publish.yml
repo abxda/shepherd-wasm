@@ -1,0 +1,49 @@
+# Publica shepherd-wasm a PyPI via TRUSTED PUBLISHING (OIDC):
+# sin tokens guardados; PyPI confia en este workflow de este repo.
+# Disparo: publicar un Release en GitHub (o push de tag v*).
+#
+# Requisito UNA VEZ en PyPI (lo hace el dueño de la cuenta):
+#   Account settings -> Publishing -> Add a new pending publisher:
+#     PyPI project name : shepherd-wasm
+#     Owner             : abxda
+#     Repository        : shepherd-wasm
+#     Workflow name     : publish.yml
+#     Environment       : pypi
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # OIDC para Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        # attestations PEP 740 activadas por default: el paquete en PyPI
+        # queda ligado criptograficamente a este repo y workflow.

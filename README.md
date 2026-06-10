@@ -1,4 +1,4 @@
-﻿# 🛰️ shepherd-wasm
+# 🛰️ shepherd-wasm
 
 **Segmentación Shepherd (Shepherd, Bunting & Dymond 2019) en NumPy/SciPy puro — corre en WebAssembly.**
 
@@ -54,14 +54,24 @@ En tiles chicos gana al original (se ahorra el costo del JIT); en tiles grandes 
 procesamiento por mosaico — el mismo patrón de `pyshepseg.tiling` — mantiene todo en la
 zona dulce.
 
+## Instalación
+
+```bash
+pip install shepherd-wasm
+```
+
+```python
+import shepherd_wasm   # módulo canónico (import shepherd_pure sigue funcionando como alias)
+```
+
 ## Uso
 
 ```python
 import numpy as np
-import shepherd_pure
+import shepherd_wasm
 
 # img: ndarray (n_bandas, filas, columnas); usa float32 para evitar wraparound
-res = shepherd_pure.doShepherdSegmentation(
+res = shepherd_wasm.doShepherdSegmentation(
     img.astype(np.float32),
     numClusters=60,
     minSegmentSize=50,
