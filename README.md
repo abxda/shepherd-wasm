@@ -1,4 +1,4 @@
-# 🛰️ shepherd-wasm
+﻿# 🛰️ shepherd-wasm
 
 **Segmentación Shepherd (Shepherd, Bunting & Dymond 2019) en NumPy/SciPy puro — corre en WebAssembly.**
 
@@ -7,7 +7,7 @@ against `pyshepseg`, **numba-free**, so it runs in the browser via Pyodide/WebAs
 just as happily in regular CPython.*
 
 **🎬 Demo en vivo (todo corre en tu navegador):**
-<https://abxda.github.io/portable-satelital/lab/index.html?path=Taller_Shepherd_WASM.ipynb>
+<https://abxda.github.io/portable-satelital/lab/index.html?path=Taller_ML_Urbano_WASM.ipynb>
 
 ---
 
