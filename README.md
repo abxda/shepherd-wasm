@@ -93,3 +93,31 @@ módulo: ejecuta `import scipy.ndimage, sklearn.cluster` en una celda antes de
   [Claude](https://claude.com) (Anthropic), 2026.
 
 MIT. Ver [LICENSE](LICENSE).
+
+
+## ⚠️ Divergencia documentada respecto a pyshepseg: `maxClumpSize`
+
+`pyshepseg` introduce en su `clump()` un tope duro `MAX_CLUMP_SIZE = 10000`
+píxeles (optimización del port a numba, **ausente en el paper y en RSGISLib**,
+la implementación canónica de los mismos autores). Consecuencia: cualquier
+objeto homogéneo mayor a 10,000 px — un lago, una presa, una mancha urbana —
+queda **rebanado en tiras paralelas** (la huella del frente del flood fill)
+que la eliminación iterativa jamás fusiona, porque cada tira supera
+`minSegmentSize`.
+
+**Caso real (Laguna de Yuriria, geomediana Sentinel-2 12 bandas):** con el
+tope, el segmento mayor mide 11,767 px y el lago queda en ~30 tiras; sin el
+tope, 387,989 px — el lago entero, estructuralmente idéntico al resultado de
+RSGISLib.
+
+Por eso esta biblioteca **diverge deliberadamente**:
+
+| `maxClumpSize` | Comportamiento |
+|---|---|
+| `None` (**default**) | Fiel al **algoritmo** (paper / RSGISLib): objetos grandes enteros |
+| `10000` | Modo **compatibilidad**: reproduce bit a bit a pyshepseg, incluido su artefacto (es lo que usa `validate_shepherd.py`) |
+
+La validación es por lo tanto de dos niveles: *compatibilidad* (ARI 1.0
+contra pyshepseg con `maxClumpSize=10000`) y *corrección* (objetos grandes
+íntegros, consistente con RSGISLib).
+
